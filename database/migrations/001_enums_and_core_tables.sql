@@ -1,10 +1,10 @@
--- Enum types -----------------------------------------------------------
+-- Enum types
 create type public.user_role as enum ('admin', 'staff', 'customer');
 create type public.payment_method as enum ('cash', 'card', 'mobile', 'credit');
 create type public.payment_status as enum ('paid', 'partial', 'unpaid');
 create type public.sale_status as enum ('completed', 'returned', 'partially_returned');
 
--- Profiles (1:1 with auth.users) ----------------------------------------
+-- Profiles (1:1 with auth.users) 
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null,
@@ -15,7 +15,7 @@ create table public.profiles (
   created_at timestamptz not null default now()
 );
 
--- Catalog ----------------------------------------------------------------
+-- Catalog 
 create table public.categories (
   id bigint generated always as identity primary key,
   name text not null unique,
@@ -50,7 +50,7 @@ create index products_name_idx on public.products using gin (to_tsvector('simple
 create index products_category_idx on public.products (category_id);
 create index products_brand_idx on public.products (brand_id);
 
--- Suppliers & purchases ---------------------------------------------------
+-- Suppliers & purchases 
 create table public.suppliers (
   id bigint generated always as identity primary key,
   name text not null,
@@ -84,7 +84,7 @@ create table public.purchase_items (
 create index purchase_items_purchase_idx on public.purchase_items (purchase_id);
 create index purchase_items_product_idx on public.purchase_items (product_id);
 
--- Customers ----------------------------------------------------------------
+-- Customers 
 create table public.customers (
   id bigint generated always as identity primary key,
   user_id uuid unique references public.profiles(id) on delete set null,
@@ -98,7 +98,7 @@ create table public.customers (
 );
 create index customers_name_idx on public.customers using gin (to_tsvector('simple', name));
 
--- Sales / POS ----------------------------------------------------------------
+-- Sales / POS 
 create table public.sales (
   id bigint generated always as identity primary key,
   invoice_no text not null unique,
@@ -130,7 +130,7 @@ create table public.sale_items (
 create index sale_items_sale_idx on public.sale_items (sale_id);
 create index sale_items_product_idx on public.sale_items (product_id);
 
--- Returns ----------------------------------------------------------------
+-- Returns 
 create table public.returns (
   id bigint generated always as identity primary key,
   sale_id bigint references public.sales(id),

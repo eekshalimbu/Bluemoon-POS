@@ -1,4 +1,4 @@
-/* =========================================================================
+/* 
    THE BLUE MOON — COMPLETE RESPONSIVE DESIGN SYSTEM
    Device friendly: phones, small phones, tablets, laptops, desktop
    Includes POS, tables, forms, modals, Customers, Products, Bills,
@@ -9,12 +9,12 @@
    - Tables scroll INSIDE their containers.
    - Bill modal stays inside the phone viewport.
    - Touch targets remain usable.
-   ========================================================================= */
+    */
 
 
-/* =========================================================================
+/* 
    ROOT
-   ========================================================================= */
+    */
 
 :root {
   --ink-900: #16324f;
@@ -77,10 +77,6 @@
   --content-top: 26px;
 }
 
-
-/* =========================================================================
-   GLOBAL RESET / OVERFLOW PROTECTION
-   ========================================================================= */
 
 *,
 *::before,
@@ -165,10 +161,6 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-
-/* =========================================================================
-   APP SHELL
-   ========================================================================= */
 
 .app-shell {
   display: flex;
@@ -321,9 +313,9 @@ a {
 }
 
 
-/* =========================================================================
-   MAIN AREA
-   ========================================================================= */
+/* 
+  MAIN AREA
+*/
 
 .main-area {
   width: calc(100% - var(--sidebar-width));
@@ -390,9 +382,9 @@ a {
 }
 
 
-/* =========================================================================
-   MOBILE NAV
-   ========================================================================= */
+/*
+  MOBILE NAV
+*/
 
 .menu-toggle {
   display: none;
@@ -417,9 +409,9 @@ a {
 }
 
 
-/* =========================================================================
-   CARDS
-   ========================================================================= */
+/*
+  CARDS
+*/
 
 .card {
   width: 100%;
@@ -463,9 +455,9 @@ a {
 }
 
 
-/* =========================================================================
-   STAT TILES
-   ========================================================================= */
+/*
+  STAT TILES
+*/
 
 .stat-grid {
   width: 100%;
@@ -528,9 +520,9 @@ a {
 }
 
 
-/* =========================================================================
-   GRIDS
-   ========================================================================= */
+/*
+  GRIDS
+*/
 
 .grid-2 {
   width: 100%;
@@ -550,9 +542,9 @@ a {
 }
 
 
-/* =========================================================================
-   BUTTONS
-   ========================================================================= */
+/*
+ BUTTONS
+*/
 
 .btn {
   min-height: 40px;
@@ -656,9 +648,9 @@ a {
 }
 
 
-/* =========================================================================
-   FORMS
-   ========================================================================= */
+/*
+  FORMS
+*/
 
 label {
   display: block;
@@ -739,15 +731,10 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   TABLES
-   ========================================================================= */
-
 /*
-   CRITICAL:
-   Tables are allowed to be wider than the phone ONLY inside .table-scroll.
-   This prevents the entire page/modal from becoming wider than viewport.
+  TABLES
 */
+
 
 .table-scroll {
   width: 100%;
@@ -815,9 +802,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   BADGES
-   ========================================================================= */
+/*
+  BADGES
+*/
 
 .badge {
   display: inline-flex;
@@ -861,9 +848,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   EMPTY / LOADING
-   ========================================================================= */
+/*
+ EMPTY / LOADING
+*/
 
 .empty-state {
   padding: 40px 20px;
@@ -910,9 +897,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   TOAST
-   ========================================================================= */
+/*
+  TOAST- NOTIFICATION JASTO HUNXA HAI YO CHAI
+*/
 
 .toast-stack {
   position: fixed;
@@ -959,9 +946,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   MODALS — GENERAL
-   ========================================================================= */
+/*
+  MODALS — GENERAL AS IN KK XA VANERA
+*/
 
 .modal-backdrop {
   position: fixed;
@@ -1096,22 +1083,6 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   BILL / VIEW SALE MODAL
-   ========================================================================= */
-
-/*
-   This is the important fix for your bill.
-
-   The old:
-       .sale-modal-body table { min-width: 650px; }
-
-   combined with the modal could make the whole modal/table feel like
-   it was going outside the phone.
-
-   Now the table scrolls INSIDE .sale-modal-body.
-*/
-
 #saleModal {
   overflow-x: hidden;
 }
@@ -1150,7 +1121,7 @@ textarea:focus {
 }
 
 /*
-   Desktop/tablet bill table.
+ Desktop/tablet bill table.
 */
 #saleModal .sale-modal-body table,
 .sale-modal-body table {
@@ -1162,10 +1133,7 @@ textarea:focus {
   white-space: nowrap;
 }
 
-/*
-   IMPORTANT:
-   Prevent table content from forcing the modal itself wider.
-*/
+
 #saleModal .sale-modal-body .table-scroll,
 .sale-modal-body .table-scroll {
   width: 100%;
@@ -1175,10 +1143,7 @@ textarea:focus {
   overflow-x: auto;
 }
 
-/*
-   If the bill table is directly inside sale-modal-body,
-   it can scroll horizontally without escaping the modal.
-*/
+
 #saleModal .sale-modal-body > table,
 .sale-modal-body > table {
   display: table;
@@ -1189,9 +1154,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   LOGIN
-   ========================================================================= */
+/*
+  LOGIN PAGE HO HAI STYLE GARNE YESMA AABA
+*/
 
 .login-page {
   width: 100%;
@@ -1291,9 +1256,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   POS
-   ========================================================================= */
+/*
+ POS KO SECTION SECTOR TO WORK ON !!
+*/
 
 .pos-layout {
   width: 100%;
@@ -1526,9 +1491,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   UTILITIES
-   ========================================================================= */
+/*
+  UTILITIES
+*/
 
 .flex {
   display: flex;
@@ -1569,9 +1534,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   LARGE TABLET
-   ========================================================================= */
+/*
+  LARGE TABLET
+*/
 
 @media (max-width: 1100px) {
   :root {
@@ -1591,9 +1556,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   TABLET / SMALL LAPTOP
-   ========================================================================= */
+/*
+  TABLET / SMALL LAPTOP
+*/
 
 @media (max-width: 950px) {
   .grid-2 {
@@ -1611,17 +1576,6 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-/* =========================================================================
-   SIDEBAR / RESPONSIVE NAVIGATION
-   ========================================================================= */
-
-/*
-   DESKTOP
-   -------------------------------------------------------------------------
-   Sidebar is visible by default.
-   The hamburger hides/shows it.
-*/
 @media screen and (min-width: 701px) {
 
   .sidebar {
@@ -1654,7 +1608,7 @@ textarea:focus {
       visibility 0.2s ease;
   }
 
-  /* Desktop sidebar hidden state */
+  /* Desktop sidebar  */
   .sidebar.collapsed {
     transform: translateX(-105%) !important;
     visibility: hidden !important;
@@ -1677,7 +1631,6 @@ textarea:focus {
     margin-left: 0 !important;
   }
 
-  /* Hamburger visible on desktop */
   .menu-toggle {
     display: inline-grid !important;
     place-items: center !important;
@@ -1694,10 +1647,7 @@ textarea:focus {
 
 
 /*
-   MOBILE
-   -------------------------------------------------------------------------
-   Sidebar hidden by default.
-   The hamburger opens/closes it.
+  MOBILE
 */
 @media screen and (max-width: 700px) {
 
@@ -1779,9 +1729,9 @@ textarea:focus {
   }
 }
 
-/* =========================================================================
-   PHONE
-   ========================================================================= */
+/* 
+  PHONE
+*/
 
 @media (max-width: 700px) {
   :root {
@@ -1877,7 +1827,7 @@ textarea:focus {
   }
 
   /*
-     Modal becomes almost full screen on phones.
+    Modal becomes almost full screen on phones.
   */
   .modal-backdrop {
     align-items: center;
@@ -1912,8 +1862,7 @@ textarea:focus {
   }
 
   /*
-     Bill:
-     horizontal scrolling happens INSIDE the bill body.
+    Bill
   */
   #saleModal .modal {
     width: 100%;
@@ -1953,9 +1902,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
+/* 
    CUSTOMER HEADER — MOBILE
-   ========================================================================= */
+  */
 
 @media (max-width: 700px) {
   body:has(#addCustomerBtn) .topbar {
@@ -2008,9 +1957,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
+  /* 
    PRODUCTS HEADER — MOBILE
-   ========================================================================= */
+  */
 
 @media (max-width: 700px) {
   body:has(#addProductBtn)
@@ -2046,9 +1995,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
+  /* 
    PRODUCT SEARCH / FILTER — MOBILE
-   ========================================================================= */
+  */
 
 @media (max-width: 700px) {
   body:has(#categoryFilter)
@@ -2090,9 +2039,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
+  /* 
    SMALL PHONE
-   ========================================================================= */
+  */
 
 @media (max-width: 420px) {
   :root {
@@ -2187,8 +2136,7 @@ textarea:focus {
   }
 
   /*
-     Bill modal on very small phones:
-     table remains horizontally scrollable INSIDE the modal.
+   Bill modal on very small phones:
   */
   #saleModal .sale-modal-body,
   .sale-modal-body {
@@ -2202,9 +2150,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   VERY SMALL PHONE
-   ========================================================================= */
+/* 
+  VERY SMALL PHONE
+*/
 
 @media (max-width: 350px) {
   :root {
@@ -2225,7 +2173,7 @@ textarea:focus {
   }
 
   /*
-     Keep bill usable even on extremely narrow screens.
+    Keep bill usable even on extremely narrow screens.
   */
   #saleModal .sale-modal-body,
   .sale-modal-body {
@@ -2239,9 +2187,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   DESKTOP CUSTOMER HEADER
-   ========================================================================= */
+/* 
+  DESKTOP CUSTOMER HEADER
+*/
 
 @media (min-width: 701px) {
   body:has(#addCustomerBtn) .topbar {
@@ -2286,10 +2234,6 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   TOUCH DEVICES
-   ========================================================================= */
-
 @media (hover: none) and (pointer: coarse) {
   .sidebar-nav .nav-link {
     min-height: 44px;
@@ -2320,9 +2264,9 @@ textarea:focus {
 }
 
 
-/* =========================================================================
-   LANDING PAGE
-   ========================================================================= */
+/* 
+ LANDING PAGE
+*/
 
 body.landing-page {
   width: 100%;
@@ -2331,7 +2275,7 @@ body.landing-page {
 
   margin: 0;
 
-  background: #f8fafc;
+  background: #fcf8fa;
   color: #172033;
 
   overflow-x: hidden;
@@ -2815,9 +2759,9 @@ body.landing-page *::after {
 }
 
 
-/* =========================================================================
-   LANDING TABLET
-   ========================================================================= */
+/*
+  LANDING PAGE FOR TABLET HAIIII
+*/
 
 @media (max-width: 850px) {
   .landing-page .landing-hero {
@@ -2868,9 +2812,9 @@ body.landing-page *::after {
 }
 
 
-/* =========================================================================
+/* 
    LANDING MOBILE
-   ========================================================================= */
+    */
 
 @media (max-width: 600px) {
   .landing-page .landing-container,
@@ -2969,9 +2913,9 @@ body.landing-page *::after {
 }
 
 
-/* =========================================================================
-   REDUCE MOTION
-   ========================================================================= */
+/* 
+ REDUCE MOTION
+*/
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -2987,9 +2931,9 @@ body.landing-page *::after {
 }
 
 
-/* =========================================================================
-   SAFE AREA
-   ========================================================================= */
+/* 
+  SAFE AREA
+*/
 
 @supports (padding: max(0px)) {
   .sidebar-footer {
@@ -3004,13 +2948,8 @@ body.landing-page *::after {
 }
 
 
-/* =========================================================================
-   FINAL GLOBAL SAFETY NET
-   ========================================================================= */
-
-/*
-   These rules prevent common children from creating accidental horizontal
-   overflow because of long text, flex children, or fixed-width elements.
+/* 
+ FINAL GLOBAL SAFETY NET
 */
 
 .content > *,
@@ -3030,7 +2969,7 @@ body.landing-page *::after {
 
 @media (max-width: 700px) {
   /*
-     Allow flex headers to shrink rather than pushing the page sideways.
+   Allow flex headers to shrink rather than pushing the page sideways.
   */
   .topbar > .flex {
     min-width: 0;
@@ -3041,7 +2980,7 @@ body.landing-page *::after {
   }
 
   /*
-     Don't let long names/numbers create page overflow.
+    Don't let long names/numbers create page overflow.
   */
   .topbar h1,
   .card h2,
@@ -3053,9 +2992,9 @@ body.landing-page *::after {
     word-break: break-word;
   }
 }
-/* ==========================================================================
-   BLUE MOON - MOBILE RESPONSIVE POLISH
-   ========================================================================== */
+/* 
+ BLUE MOON - MOBILE RESPONSIVE POLISH
+*/
 
 .content,
 .card,
@@ -3311,9 +3250,9 @@ body.landing-page *::after {
   }
 }
 
-/* ==========================================================================
+/* =
    SALES HISTORY — MOBILE VIEW BUTTON
-   ========================================================================== */
+   = */
 
 .sales-action-cell {
   white-space: nowrap;
@@ -3371,10 +3310,10 @@ body.landing-page *::after {
   }
 }
 
-/* ==========================================================================
+/* =
    SALES HISTORY — MOBILE INVOICE
    Device-friendly invoice modal. Does not change modal open/close behavior.
-   ========================================================================== */
+   = */
 
 @media screen and (max-width: 700px) {
 
@@ -3581,10 +3520,10 @@ body.landing-page *::after {
   }
 }
 
-/* =========================================================================
+/* 
    MOBILE MODAL FIX
    Long forms must scroll inside the modal on phones.
-   ========================================================================= */
+    */
 
 .modal-backdrop {
   overflow-x: hidden;
@@ -3680,11 +3619,11 @@ body.landing-page *::after {
   }
 }
 
-/* =========================================================================
+/* 
    MODAL FORM SCROLL FIX
    Forms inside modals must participate in the modal flex layout.
    This makes long Add/Edit forms scroll correctly on mobile.
-   ========================================================================= */
+    */
 
 .modal > form {
   display: flex;
@@ -4044,5 +3983,20 @@ body.landing-page *::after {
 @media (max-width: 600px) {
   .product-images-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 769px) {
+  #inventoryChart {
+    width: 280px !important;
+    height: 260px !important;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+
+  .grid-2:has(#inventoryChart) {
+    grid-template-columns: 300px 1fr;
+    align-items: center;
+    gap: 24px;
   }
 }

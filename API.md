@@ -37,10 +37,10 @@ The application backend is organized into routers for business resources such as
 
 The exact paths and request/response schemas should be treated as the source of truth in:
 
-```text
+text
 backend/app/routers/
 backend/app/schemas.py
-```
+
 
 ## Roles
 

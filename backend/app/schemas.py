@@ -124,6 +124,11 @@ class StockAdjust(BaseModel):
 # Suppliers & purchases
 # ---------------------------------------------------------------------------
 
+
+# ---------------------------------------------------------------------------
+# Suppliers & purchases
+# ---------------------------------------------------------------------------
+
 class SupplierBase(BaseModel):
     name: str
     contact_person: Optional[str] = None
@@ -149,12 +154,14 @@ class PurchaseItemIn(BaseModel):
 
 class PurchaseCreate(BaseModel):
     supplier_id: int
+    invoice_no: Optional[str] = None
     notes: Optional[str] = None
-    items: List[PurchaseItemIn]
+    items: List[PurchaseItemIn] = Field(min_length=1)
 
 
 class PurchaseItemOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
     id: int
     product_id: int
     product_name: Optional[str] = None
@@ -165,6 +172,7 @@ class PurchaseItemOut(BaseModel):
 
 class PurchaseOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+
     id: int
     reference_no: str
     supplier_id: int
@@ -172,8 +180,10 @@ class PurchaseOut(BaseModel):
     recorded_by: Optional[UUID] = None
     purchase_date: datetime
     total_amount: float
+    invoice_no: Optional[str] = None
     notes: Optional[str] = None
-    items: List[PurchaseItemOut] = []
+    items: List[PurchaseItemOut] = Field(default_factory=list)
+
 
 
 # ---------------------------------------------------------------------------

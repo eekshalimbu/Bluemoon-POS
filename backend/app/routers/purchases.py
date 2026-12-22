@@ -1,4 +1,6 @@
+
 from datetime import datetime
+from decimal import Decimal
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -15,10 +17,22 @@ router = APIRouter(
 )
 
 
+# ---------------------------------------------------------
+# Convert purchase model to response schema
+# ---------------------------------------------------------
+
 def _to_out(purchase: models.Purchase) -> schemas.PurchaseOut:
+
     out = schemas.PurchaseOut.model_validate(purchase)
 
+    out.supplier_name = (
+        purchase.supplier.name
+        if purchase.supplier
+        else None
+    )
+
     for item_out, item in zip(out.items, purchase.items):
+
         item_out.product_name = (
             item.product.name
             if item.product
@@ -28,6 +42,10 @@ def _to_out(purchase: models.Purchase) -> schemas.PurchaseOut:
     return out
 
 
+# ---------------------------------------------------------
+# Get all purchases
+# ---------------------------------------------------------
+
 @router.get(
     "",
     response_model=List[schemas.PurchaseOut],
@@ -36,18 +54,29 @@ def list_purchases(
     db: Session = Depends(get_db),
     _user=Depends(require_staff),
 ):
+
     purchases = (
         db.query(models.Purchase)
         .options(
+            joinedload(models.Purchase.supplier),
             joinedload(models.Purchase.items)
-            .joinedload(models.PurchaseItem.product)
+            .joinedload(models.PurchaseItem.product),
         )
-        .order_by(models.Purchase.purchase_date.desc())
+        .order_by(
+            models.Purchase.purchase_date.desc()
+        )
         .all()
     )
 
-    return [_to_out(purchase) for purchase in purchases]
+    return [
+        _to_out(purchase)
+        for purchase in purchases
+    ]
 
+
+# ---------------------------------------------------------
+# Get purchase by ID
+# ---------------------------------------------------------
 
 @router.get(
     "/{purchase_id}",
@@ -58,11 +87,13 @@ def get_purchase(
     db: Session = Depends(get_db),
     _user=Depends(require_staff),
 ):
+
     purchase = (
         db.query(models.Purchase)
         .options(
+            joinedload(models.Purchase.supplier),
             joinedload(models.Purchase.items)
-            .joinedload(models.PurchaseItem.product)
+            .joinedload(models.PurchaseItem.product),
         )
         .filter(
             models.Purchase.id == purchase_id
@@ -79,6 +110,10 @@ def get_purchase(
     return _to_out(purchase)
 
 
+# ---------------------------------------------------------
+# Create purchase
+# ---------------------------------------------------------
+
 @router.post(
     "",
     response_model=schemas.PurchaseOut,
@@ -89,16 +124,34 @@ def create_purchase(
     db: Session = Depends(get_db),
     user=Depends(require_staff),
 ):
+
+    # Validate purchase items
     if not payload.items:
         raise HTTPException(
             status_code=400,
             detail="A purchase needs at least one item",
         )
 
-    # Prevent the same product from appearing multiple times.
+    # Validate supplier
+    supplier = (
+        db.query(models.Supplier)
+        .filter(
+            models.Supplier.id == payload.supplier_id
+        )
+        .first()
+    )
+
+    if not supplier:
+        raise HTTPException(
+            status_code=404,
+            detail="Supplier not found",
+        )
+
+    # Prevent duplicate products
     quantities = {}
 
     for item in payload.items:
+
         if item.product_id <= 0:
             raise HTTPException(
                 status_code=400,
@@ -109,6 +162,12 @@ def create_purchase(
             raise HTTPException(
                 status_code=400,
                 detail="Purchase quantity must be greater than zero",
+            )
+
+        if item.unit_cost < 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Unit cost cannot be negative",
             )
 
         if item.product_id in quantities:
@@ -122,23 +181,31 @@ def create_purchase(
 
         quantities[item.product_id] = item.quantity
 
-    purchase = models.Purchase(
-        supplier_id=payload.supplier_id,
-        invoice_no=payload.invoice_no,
-        purchase_date=datetime.utcnow(),
-        total_amount=0.0,
-        created_by=user.id,
-    )
-
-    db.add(purchase)
-    db.flush()
-
-    locked_products = {}
-
     try:
-        # Lock every affected product in a consistent order.
-        # The lock remains active until commit/rollback.
+
+        # Create purchase record
+        purchase = models.Purchase(
+            supplier_id=payload.supplier_id,
+            recorded_by=user.id,
+            purchase_date=datetime.utcnow(),
+            total_amount=0.0,
+            notes=payload.notes,
+            reference_no="TEMP",
+        )
+
+        db.add(purchase)
+        db.flush()
+
+        # Generate purchase reference
+        purchase.reference_no = (
+            f"PO-{purchase.id:06d}"
+        )
+
+        # Lock products in consistent order
+        locked_products = {}
+
         for product_id in sorted(quantities):
+
             product = (
                 db.query(models.Product)
                 .filter(
@@ -149,22 +216,15 @@ def create_purchase(
             )
 
             if not product:
-                db.rollback()
-
                 raise HTTPException(
                     status_code=404,
-                    detail=(
-                        f"Product {product_id} "
-                        "not found"
-                    ),
+                    detail=f"Product {product_id} not found",
                 )
 
             if (
                 product.stock_quantity is None
                 or product.stock_quantity < 0
             ):
-                db.rollback()
-
                 raise HTTPException(
                     status_code=409,
                     detail=(
@@ -173,57 +233,61 @@ def create_purchase(
                     ),
                 )
 
-            locked_products[product_id] = product
-
-        total = 0.0
-
-        # Use the locked product objects while creating
-        # purchase items and increasing stock.
-        for item in payload.items:
-            product = locked_products[item.product_id]
-
-            subtotal = round(
-                item.quantity * item.unit_cost,
-                2,
-            )
-
-            if subtotal < 0:
-                db.rollback()
-
+            if not product.is_active:
                 raise HTTPException(
                     status_code=400,
-                    detail="Purchase item total cannot be negative",
+                    detail=(
+                        f"Product '{product.name}' is inactive"
+                    ),
                 )
+
+            locked_products[product_id] = product
+
+        # Calculate purchase total
+        total = Decimal("0.00")
+
+        for item in payload.items:
+
+            product = locked_products[item.product_id]
+
+            quantity = item.quantity
+            unit_cost = Decimal(str(item.unit_cost))
+
+            subtotal = (
+                unit_cost * quantity
+            ).quantize(Decimal("0.01"))
 
             total += subtotal
 
-            db.add(
-                models.PurchaseItem(
-                    purchase_id=purchase.id,
-                    product_id=product.id,
-                    quantity=item.quantity,
-                    unit_cost=item.unit_cost,
-                    subtotal=subtotal,
-                )
+            # Create purchase item
+            purchase_item = models.PurchaseItem(
+                purchase_id=purchase.id,
+                product_id=product.id,
+                quantity=quantity,
+                unit_cost=float(unit_cost),
+                subtotal=float(subtotal),
             )
 
-            # Product row is already locked.
-            product.stock_quantity += item.quantity
-            product.cost_price = item.unit_cost
+            db.add(purchase_item)
 
-        purchase.total_amount = round(
-            total,
-            2,
+            # Increase product stock
+            product.stock_quantity += quantity
+
+            # Update product cost price
+            product.cost_price = float(unit_cost)
+
+        # Update purchase total
+        purchase.total_amount = float(
+            total.quantize(Decimal("0.01"))
         )
 
-        purchase.reference_no = (
-            f"PO-{purchase.id:06d}"
-        )
-
+        # Save everything together
         db.commit()
+
         db.refresh(purchase)
 
     except HTTPException:
+        db.rollback()
         raise
 
     except Exception:
@@ -234,13 +298,13 @@ def create_purchase(
             detail="Could not create purchase",
         )
 
-    # Reload relationships after commit so _to_out() has
-    # the same complete response behavior as before.
+    # Reload purchase with relationships
     purchase = (
         db.query(models.Purchase)
         .options(
+            joinedload(models.Purchase.supplier),
             joinedload(models.Purchase.items)
-            .joinedload(models.PurchaseItem.product)
+            .joinedload(models.PurchaseItem.product),
         )
         .filter(
             models.Purchase.id == purchase.id
