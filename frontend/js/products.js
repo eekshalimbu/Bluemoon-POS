@@ -614,28 +614,35 @@ async function saveProduct(e) {
   }
 }
 
+
 async function deleteProduct(id) {
-  const product = allProducts.find((p) => p.id === id);
+    const product = allProducts.find((p) => p.id === id);
 
-  if (!product) return;
+    if (!product) return;
 
-  const confirmed = confirm(
-    `Delete "${product.name}"?\n\n` +
-    `This will deactivate the product and remove it from the active inventory list.`
-  );
+    const confirmed = confirm(
+        `Archive "${product.name}"?\n\n` +
+        `This product will be removed from active inventory, ` +
+        `but all previous sales and purchase history will be preserved.`
+    );
 
-  if (!confirmed) return;
+    if (!confirmed) return;
 
-  try {
-    await api.del(`/products/${id}`);
+    try {
+        await api.put(`/products/${id}`, {
+            is_active: false
+        });
 
-    toast("Product deleted", "success");
+        toast("Product archived successfully", "success");
 
-    await loadProducts();
-  } catch (err) {
-    friendlyError(err);
-  }
+        await loadProducts();
+
+    } catch (err) {
+        console.error("Archive product error:", err);
+        friendlyError(err);
+    }
 }
+
 
 function openStockModal(id) {
   const p = allProducts.find((x) => x.id === id);

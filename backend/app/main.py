@@ -327,3 +327,9 @@ app.mount(
     StaticFiles(directory=str(FRONTEND_DIR / "js")),
     name="frontend-js",
 )
+
+app.mount(
+    "/images",
+    StaticFiles(directory=str(FRONTEND_DIR / "images")),
+    name="frontend-images",
+)

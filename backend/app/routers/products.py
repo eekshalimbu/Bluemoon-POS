@@ -159,6 +159,7 @@ def create_product(
     return _to_out(product)
 
 
+
 @router.put(
     "/{product_id}",
     response_model=schemas.ProductOut,
@@ -167,7 +168,7 @@ def update_product(
     product_id: int,
     payload: schemas.ProductUpdate,
     db: Session = Depends(get_db),
-    _user=Depends(require_staff),
+    user=Depends(require_staff),
 ):
     product = (
         db.query(models.Product)
@@ -181,9 +182,15 @@ def update_product(
             detail="Product not found",
         )
 
-    data = payload.model_dump(
-        exclude_unset=True
-    )
+    data = payload.model_dump(exclude_unset=True)
+
+    # Only admins can archive or restore products
+    if "is_active" in data:
+        if user.role != "admin":
+            raise HTTPException(
+                status_code=403,
+                detail="Only admins can archive or restore products",
+            )
 
     if "sku" in data and data["sku"] is not None:
         data["sku"] = data["sku"].strip()
@@ -207,34 +214,23 @@ def update_product(
     if "name" in data and data["name"] is not None:
         data["name"] = data["name"].strip()
 
-    if (
-        "description" in data
-        and data["description"] is not None
-    ):
+    if "description" in data and data["description"] is not None:
         data["description"] = data["description"].strip()
 
-    if "image_url" in data:
-        if data["image_url"] is not None:
-            image_url = data["image_url"].strip()
-            lowered = image_url.lower()
+    if "image_url" in data and data["image_url"] is not None:
+        image_url = data["image_url"].strip()
 
-            if lowered.startswith(
-                (
-                    "javascript:",
-                    "data:",
-                    "vbscript:",
-                )
-            ):
-                raise HTTPException(
-                    status_code=400,
-                    detail="Invalid image URL",
-                )
+        if image_url.lower().startswith(
+            ("javascript:", "data:", "vbscript:")
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid image URL",
+            )
 
-            data["image_url"] = image_url
+        data["image_url"] = image_url
 
-    # Stock is intentionally not accepted here.
-    # Inventory changes must go through adjust_stock()
-    # so they are protected by a row lock.
+    # Stock must only be changed through adjust_stock()
     data.pop("stock_quantity", None)
 
     for field, value in data.items():
@@ -246,13 +242,13 @@ def update_product(
 
     except Exception:
         db.rollback()
-
         raise HTTPException(
             status_code=400,
             detail="Could not update product",
         )
 
     return _to_out(product)
+
 
 
 @router.post(
